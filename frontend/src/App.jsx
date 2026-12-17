@@ -37,6 +37,13 @@ const MACHINE_TYPE_OPTIONS = [
   { value: 'M', label: 'Medium (M)' },
   { value: 'H', label: 'High (H)' }
 ];
+const ACTIVE_SECTION_LABELS = {
+  overview: 'Overview',
+  prediction: 'Machine analysis',
+  simulator: 'What-if simulator',
+  history: 'Prediction history'
+};
+const SECTION_ACTIVATION_OFFSET = 120;
 
 function isValidHistoryEntry(entry) {
   if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
@@ -388,18 +395,27 @@ function App() {
       .map(({ id, tab }) => ({ element: document.getElementById(id), tab }))
       .filter(({ element }) => element !== null);
     const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSections = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top);
-        const activeSection = visibleSections[0];
-        if (activeSection) {
-          setActiveTab(
-            observedSections.find(({ element }) => element === activeSection.target)?.tab ?? 'overview'
-          );
-        }
+      () => {
+        const scrollElement = document.scrollingElement ?? document.documentElement;
+        const distanceToPageBottom = (
+          scrollElement.scrollHeight - window.scrollY - window.innerHeight
+        );
+        const activeSection = distanceToPageBottom <= SECTION_ACTIVATION_OFFSET
+          ? observedSections[observedSections.length - 1]
+          : [...observedSections]
+            .reverse()
+            .find(({ element }) => (
+              element.getBoundingClientRect().top <= SECTION_ACTIVATION_OFFSET
+            ));
+        const nextActiveTab = activeSection?.tab ?? 'overview';
+        setActiveTab((currentTab) => (
+          currentTab === nextActiveTab ? currentTab : nextActiveTab
+        ));
       },
-      { rootMargin: '-120px 0px -65% 0px', threshold: 0 }
+      {
+        rootMargin: `-${SECTION_ACTIVATION_OFFSET}px 0px -65% 0px`,
+        threshold: 0
+      }
     );
 
     observedSections.forEach(({ element }) => observer.observe(element));
@@ -1017,7 +1033,9 @@ function App() {
         <main className="main-content">
           <header className="topbar">
             <div className="breadcrumb">
-              <span>Workspace</span><span aria-hidden="true">/</span><strong>Overview</strong>
+              <span>Workspace</span>
+              <span aria-hidden="true">/</span>
+              <strong>{ACTIVE_SECTION_LABELS[activeTab] ?? ACTIVE_SECTION_LABELS.overview}</strong>
             </div>
             <div className="topbar-actions">
               <div className="status">
