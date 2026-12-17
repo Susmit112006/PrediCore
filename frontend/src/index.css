@@ -1,0 +1,156 @@
+:root {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --font-size-caption: 0.8125rem;
+  --font-size-small: 0.875rem;
+  --font-size-body: 0.9375rem;
+  --font-size-large: 1rem;
+  --font-size-heading: 1.25rem;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --transition-fast: 160ms ease;
+  --leading-tight: 1.15;
+  --leading-body: 1.6;
+  --leading-relaxed: 1.7;
+  --tracking-heading: -0.035em;
+  --tracking-label: 0.08em;
+
+  font-family: var(--font-body);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  color-scheme: light;
+  color: #172436;
+  background: #f4f0ff;
+
+  --page-bg: #f4f0ff;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-muted: rgba(250, 249, 255, 0.78);
+  --surface-strong: rgba(236, 232, 249, 0.88);
+  --text-primary: #172436;
+  --text-secondary: #53657b;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --text-on-accent: #ffffff;
+  --text-on-danger: #ffffff;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --success-border: #bbf7d0;
+  --danger: #b91c1c;
+  --danger-soft: rgba(254, 242, 242, 0.92);
+  --danger-border: #fecaca;
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(35, 25, 70, 0.08);
+  --backdrop-overlay: rgba(242, 238, 255, 0.82);
+  --hero-tint: rgba(246, 243, 255, 0.36);
+  --hero-stroke: rgba(26, 35, 66, 0.88);
+  --hero-glow: rgba(108, 87, 190, 0.22);
+  --hero-copy: #18203b;
+  --dialog-backdrop: rgba(25, 20, 45, 0.42);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e7eef8;
+  background: #0c0815;
+  --page-bg: #0c0815;
+  --surface: rgba(19, 15, 34, 0.82);
+  --surface-muted: rgba(25, 20, 43, 0.82);
+  --surface-strong: rgba(40, 31, 63, 0.88);
+  --text-primary: #f2efff;
+  --text-secondary: #c3bdd5;
+  --text-muted: #aaa4bd;
+  --border: rgba(190, 174, 231, 0.18);
+  --border-strong: rgba(190, 174, 231, 0.34);
+  --accent: #a78bfa;
+  --accent-hover: #c4b5fd;
+  --accent-soft: rgba(113, 79, 186, 0.2);
+  --accent-border: rgba(167, 139, 250, 0.4);
+  --text-on-accent: #21153b;
+  --text-on-danger: #3a101b;
+  --success: #6ee7b7;
+  --success-soft: rgba(16, 75, 58, 0.38);
+  --success-border: rgba(52, 211, 153, 0.35);
+  --danger: #fda4af;
+  --danger-soft: rgba(91, 33, 54, 0.42);
+  --danger-border: rgba(251, 113, 133, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.12), 0 12px 30px rgba(0, 0, 0, 0.16);
+  --backdrop-overlay: rgba(8, 5, 17, 0.76);
+  --hero-tint: rgba(7, 4, 17, 0.34);
+  --hero-stroke: rgba(245, 240, 255, 0.94);
+  --hero-glow: rgba(167, 139, 250, 0.45);
+  --hero-copy: #f2efff;
+  --dialog-backdrop: rgba(2, 1, 8, 0.68);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 82px;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page-bg);
+  font-size: var(--font-size-body);
+  line-height: var(--leading-body);
+}
+
+body,
+button,
+input,
+select {
+  font-family: var(--font-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--leading-tight);
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: 2px;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
