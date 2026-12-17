@@ -1,3 +1,9 @@
+from __future__ import annotations
+
+import os
+from threading import Lock
+from typing import TYPE_CHECKING
+
 from fastapi.middleware.cors import CORSMiddleware
 import joblib
 import pandas as pd
@@ -5,11 +11,30 @@ import pandas as pd
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from src.explainability import ExplanationError, ExplanationService
+if TYPE_CHECKING:
+    from src.explainability import ExplanationService
 
 # Load trained Random Forest model
 saved_data = joblib.load("models/random_forest.joblib")
 model = saved_data
+
+
+def _parse_cors_allowed_origins(value: str | None) -> list[str]:
+    origins = [
+        origin.strip()
+        for origin in (value or "").split(",")
+        if origin.strip()
+    ]
+    if not origins:
+        return ["http://localhost:5173"]
+    if any("*" in origin for origin in origins):
+        raise ValueError("CORS_ALLOWED_ORIGINS must contain explicit origins, not '*'.")
+    return origins
+
+
+CORS_ALLOWED_ORIGINS = _parse_cors_allowed_origins(
+    os.getenv("CORS_ALLOWED_ORIGINS")
+)
 
 app = FastAPI(
     title="PrediCore — AI-Powered Predictive Maintenance System API",
@@ -18,7 +43,7 @@ app = FastAPI(
 )
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=CORS_ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -46,7 +71,23 @@ def machine_data_to_frame(data: MachineData):
     }])
 
 
-explanation_service = ExplanationService(model)
+_explanation_service_lock = Lock()
+_explanation_service: ExplanationService | None = None
+
+
+def get_explanation_service() -> ExplanationService:
+    global _explanation_service
+
+    service = _explanation_service
+    if service is None:
+        with _explanation_service_lock:
+            service = _explanation_service
+            if service is None:
+                from src.explainability import ExplanationService
+
+                service = ExplanationService(model)
+                _explanation_service = service
+    return service
 
 
 @app.get("/")
@@ -76,7 +117,9 @@ def predict(data: MachineData):
 
 @app.post("/explain")
 def explain(data: MachineData):
+    from src.explainability import ExplanationError
+
     try:
-        return explanation_service.explain(machine_data_to_frame(data))
+        return get_explanation_service().explain(machine_data_to_frame(data))
     except ExplanationError as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
