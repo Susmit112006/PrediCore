@@ -15,7 +15,9 @@ import './App.css';
 
 const HISTORY_STORAGE_KEY = 'neural-havoc-prediction-history';
 const THEME_STORAGE_KEY = 'neural-havoc-theme';
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000'
+).replace(/\/+$/, '');
 const HISTORY_SENSOR_FIELDS = [
   'air_temperature',
   'process_temperature',
